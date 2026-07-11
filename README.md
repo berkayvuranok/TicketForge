@@ -25,13 +25,118 @@ The backend is a **Go modular monolith** with Clean Architecture. The frontend i
 | **Entry** | QR ticket generation, validation, check-in logs |
 | **Platform** | Promo codes, notifications, admin analytics, rate limiting |
 
+### User roles
+
+| Role | What they can do |
+|------|------------------|
+| **User** | Browse events, book tickets, view orders & QR tickets |
+| **Organizer** | Manage organizations, venues, events, and check-in |
+| **Admin** | Platform dashboard, promo codes, refunds, analytics |
+
 ---
 
 ## Tech Stack
 
-**Backend:** Go · Gin · PostgreSQL · GORM · Redis · JWT · Swagger · Docker
+| Layer | Technologies |
+|-------|--------------|
+| **Backend** | Go 1.24, Gin, GORM, PostgreSQL, Redis, JWT, Swagger |
+| **Frontend** | React 19, TypeScript, Vite, Tailwind CSS v4 |
+| **State & HTTP** | TanStack Query, Zustand, Axios |
+| **DevOps** | Docker Compose, Makefile, Vercel, Render |
 
-**Frontend:** React 19 · TypeScript · Vite · Tailwind CSS · TanStack Query · Zustand · Axios
+---
+
+## System Overview
+
+```mermaid
+flowchart LR
+  subgraph Client
+    UI[React SPA]
+  end
+
+  subgraph Backend
+    API[Go API / Gin]
+  end
+
+  subgraph Data
+    PG[(PostgreSQL)]
+    RD[(Redis)]
+  end
+
+  UI -->|REST / JSON| API
+  API --> PG
+  API --> RD
+```
+
+In production, the frontend is hosted on **Vercel** and the API runs on **Render** (or locally via Docker). The UI talks to the backend over HTTPS with JWT authentication.
+
+---
+
+## Architecture
+
+### Clean Architecture layers
+
+```mermaid
+flowchart TB
+  subgraph Presentation
+    H[Handlers]
+    M[Middleware]
+    R[Router]
+  end
+
+  subgraph Application
+    S[Services]
+  end
+
+  subgraph Domain
+    D[Interfaces]
+    E[Entities]
+  end
+
+  subgraph Infrastructure
+    REPO[Repositories]
+    DB[(PostgreSQL)]
+  end
+
+  R --> M --> H --> S --> REPO --> DB
+  S -.-> D
+  REPO -.-> D
+  E -.-> D
+```
+
+Each HTTP request follows a predictable path:
+
+```
+Request → Auth / Rate limit / CORS → Handler → Service → Repository → DB → JSON response
+```
+
+Business rules stay in **services**; handlers only parse input and return output. Repositories hide GORM and SQL details behind interfaces defined in `internal/domain/`.
+
+### Booking flow
+
+```mermaid
+sequenceDiagram
+  actor User
+  participant UI as Frontend
+  participant API as Go API
+  participant DB as PostgreSQL
+
+  User->>UI: Select event & tickets
+  UI->>API: POST /reservations
+  API->>DB: Lock seats (transaction)
+  API-->>UI: Reservation (15 min hold)
+
+  UI->>API: POST /orders
+  API->>DB: Create order
+  UI->>API: POST /payments/intent
+  UI->>API: POST /payments/confirm
+  API->>DB: Generate QR tickets
+  API-->>UI: Booking confirmed
+
+  User->>UI: View ticket QR code
+```
+
+Critical steps (reservation, order, payment) run inside **database transactions** to prevent overselling.
 
 ---
 
@@ -62,25 +167,52 @@ docker compose up --build
 
 Run `make help` for all available commands.
 
+### Demo content
+
+After `make seed`, the app includes sample events such as concerts, cinema premieres, sports matches, and tech conferences — each with multiple ticket types and pricing tiers.
+
 ---
 
-## Architecture
+## Deployment
 
+```mermaid
+flowchart LR
+  subgraph Vercel
+    FE[React Frontend]
+  end
+
+  subgraph Render
+    BE[Go API]
+    PG[(Postgres)]
+    RD[(Redis)]
+  end
+
+  FE -->|VITE_API_URL| BE
+  BE --> PG
+  BE --> RD
 ```
-React (Vite)  ──►  Go API (Gin)  ──►  PostgreSQL
-                         │
-                         └──►  Redis
-```
 
-Request flow: **Middleware → Handler → Service → Repository → Database**
+| Component | Platform | Purpose |
+|-----------|----------|---------|
+| Frontend | Vercel | Static React build, global CDN |
+| API + DB | Render Blueprint | Docker web service, Postgres, Redis |
 
-Business rules live in the service layer; HTTP and persistence are kept separate so the codebase stays testable and easy to extend.
+Local development uses Docker Compose for Postgres and Redis; the API and frontend run natively with hot reload.
 
 ---
 
 ## API Overview
 
-All responses use a consistent JSON envelope: `{ success, message, data, meta? }`.
+All responses use a consistent JSON envelope:
+
+```json
+{
+  "success": true,
+  "message": "Events retrieved",
+  "data": [],
+  "meta": { "page": 1, "total": 42 }
+}
+```
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -101,12 +233,19 @@ Interactive documentation: `/swagger/index.html`
 ## Project Layout
 
 ```
-cmd/api/          API entry point
-frontend/         React application
-internal/         Handlers, services, repositories, domain
-migrations/       SQL schema migrations
-pkg/              Shared libraries (JWT, cache, logging)
-tests/            Unit & integration tests
+TicketForge/
+├── cmd/api/           # Application entry & wiring
+├── cmd/seed/          # Demo data CLI
+├── frontend/          # React SPA
+├── internal/
+│   ├── handler/       # HTTP layer
+│   ├── service/       # Business logic
+│   ├── repository/    # Data access
+│   ├── domain/        # Interfaces
+│   └── entity/        # GORM models
+├── migrations/        # SQL migrations
+├── pkg/               # JWT, cache, logging
+└── tests/             # Unit & integration tests
 ```
 
 Frontend details: [frontend/README.md](frontend/README.md)
@@ -115,7 +254,7 @@ Frontend details: [frontend/README.md](frontend/README.md)
 
 ## License
 
-MIT — see [LICENSE](LICENSE) if present, otherwise use freely for learning and portfolio purposes.
+MIT — free to use for learning and portfolio purposes.
 
 ---
 
