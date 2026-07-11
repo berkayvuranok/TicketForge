@@ -1,4 +1,4 @@
-.PHONY: help build run test lint clean docker-up docker-down migrate swagger dev
+.PHONY: help build run test lint clean docker-up docker-down migrate swagger dev seed frontend-dev frontend-install
 
 APP_NAME=ticketforge
 MAIN_PATH=./cmd/api
@@ -58,6 +58,9 @@ migrate-down: ## Rollback last migration
 
 migrate-status: ## Show migration status
 	goose -dir migrations postgres "host=localhost port=5432 user=ticketforge password=ticketforge dbname=ticketforge sslmode=disable" status
+
+seed: ## Seed demo events and tickets
+	go run ./cmd/seed
 
 swagger: ## Generate Swagger docs
 	swag init -g cmd/api/main.go -o docs --parseDependency --parseInternal

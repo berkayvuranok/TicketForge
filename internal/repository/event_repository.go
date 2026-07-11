@@ -98,7 +98,7 @@ func (r *eventRepository) List(ctx context.Context, filters domain.EventFilters,
 		return nil, 0, err
 	}
 
-	err := params.Apply(db).Find(&events).Error
+	err := params.Apply(db).Preload("TicketTypes").Find(&events).Error
 	return events, total, err
 }
 
@@ -117,7 +117,7 @@ func (r *eventRepository) Search(ctx context.Context, query string, params pagin
 		return nil, 0, err
 	}
 
-	err := params.Apply(db).Find(&events).Error
+	err := params.Apply(db).Preload("TicketTypes").Find(&events).Error
 	return events, total, err
 }
 

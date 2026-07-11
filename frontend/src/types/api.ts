@@ -42,6 +42,19 @@ export interface Category {
   icon?: string
 }
 
+export interface TicketType {
+  id: string
+  name: string
+  kind: string
+  description?: string
+  price: number
+  currency: string
+  quantity: number
+  sold_count: number
+  available_quantity: number
+  max_per_order: number
+}
+
 export interface Event {
   id: string
   title: string
@@ -52,6 +65,8 @@ export interface Event {
   end_date: string
   status: string
   banner_url?: string
+  price_from?: number
+  ticket_types?: TicketType[]
   category?: Category
   venue?: {
     id: string
