@@ -53,6 +53,31 @@ func EventToResponse(e *entity.Event) map[string]interface{} {
 	if e.Venue.ID != uuid.Nil {
 		resp["venue"] = VenueToResponse(&e.Venue)
 	}
+	if len(e.TicketTypes) > 0 {
+		types := make([]map[string]interface{}, len(e.TicketTypes))
+		var minPrice int64
+		for i, tt := range e.TicketTypes {
+			if i == 0 || tt.Price < minPrice {
+				minPrice = tt.Price
+			}
+			types[i] = map[string]interface{}{
+				"id":                 tt.ID.String(),
+				"name":               tt.Name,
+				"kind":               tt.Kind,
+				"price":              tt.Price,
+				"currency":           tt.Currency,
+				"quantity":           tt.Quantity,
+				"sold_count":         tt.SoldCount,
+				"available_quantity": tt.AvailableQuantity(),
+				"max_per_order":      tt.MaxPerOrder,
+			}
+			if tt.Description != nil {
+				types[i]["description"] = *tt.Description
+			}
+		}
+		resp["ticket_types"] = types
+		resp["price_from"] = minPrice
+	}
 	return resp
 }
 
