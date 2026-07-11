@@ -2,9 +2,7 @@ import { api } from './client'
 import type {
   ApiResponse,
   AuthData,
-  Category,
   DashboardStats,
-  Event,
   Notification,
   Order,
   Organization,
@@ -30,14 +28,7 @@ export const userApi = {
     api.put<ApiResponse>('/api/v1/users/me/password', data),
 }
 
-export const eventApi = {
-  list: (params?: Record<string, string>) =>
-    api.get<ApiResponse<Event[]>>('/api/v1/events', { params: { ...params, status: 'published' } }),
-  search: (q: string, params?: Record<string, string>) =>
-    api.get<ApiResponse<Event[]>>('/api/v1/events/search', { params: { q, ...params } }),
-  getById: (id: string) => api.get<ApiResponse<Event>>(`/api/v1/events/${id}`),
-  categories: () => api.get<ApiResponse<Category[]>>('/api/v1/categories'),
-}
+export { eventApi } from './events'
 
 export const reservationApi = {
   create: (data: { event_id: string; ticket_type_id: string; quantity: number }) =>
