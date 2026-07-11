@@ -35,6 +35,7 @@ import (
 	"github.com/berkayvuranok/ticketforge/internal/middleware"
 	"github.com/berkayvuranok/ticketforge/internal/repository"
 	"github.com/berkayvuranok/ticketforge/internal/router"
+	"github.com/berkayvuranok/ticketforge/internal/seed"
 	"github.com/berkayvuranok/ticketforge/internal/service"
 	"github.com/berkayvuranok/ticketforge/pkg/cache"
 	jwtPkg "github.com/berkayvuranok/ticketforge/pkg/jwt"
@@ -65,6 +66,14 @@ func main() {
 
 	if err := db.AutoMigrate(entity.AllModels...); err != nil {
 		log.Fatal("failed to run auto migration", zap.Error(err))
+	}
+
+	if os.Getenv("SEED_ON_START") == "true" {
+		if err := seed.Run(db); err != nil {
+			log.Warn("demo seed failed", zap.Error(err))
+		} else {
+			log.Info("demo seed completed")
+		}
 	}
 
 	redisClient, err := database.WaitForRedisClient(

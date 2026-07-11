@@ -19,11 +19,20 @@ func WaitForRedisClient(cfg configs.RedisConfig, log *zap.Logger, maxAttempts in
 		maxAttempts = 1
 	}
 
-	client := redis.NewClient(&redis.Options{
-		Addr:     cfg.Addr(),
-		Password: cfg.Password,
-		DB:       cfg.DB,
-	})
+	var client *redis.Client
+	if cfg.URL != "" {
+		opts, err := redis.ParseURL(cfg.URL)
+		if err != nil {
+			return nil, fmt.Errorf("parse REDIS_URL: %w", err)
+		}
+		client = redis.NewClient(opts)
+	} else {
+		client = redis.NewClient(&redis.Options{
+			Addr:     cfg.Addr(),
+			Password: cfg.Password,
+			DB:       cfg.DB,
+		})
+	}
 
 	ctx := context.Background()
 	var err error

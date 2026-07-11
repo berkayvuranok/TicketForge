@@ -449,6 +449,29 @@ Open [http://localhost:8080/swagger/index.html](http://localhost:8080/swagger/in
 
 TicketForge is a **monorepo**: Go API + React frontend. They deploy differently.
 
+### Render (Full stack — API + DB + Redis)
+
+One-click Blueprint deploy (Docker web + Postgres + Redis):
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/berkayvuranok/TicketForge)
+
+Or manually: **Render Dashboard → New → Blueprint →** connect `berkayvuranok/TicketForge` repo.
+
+The blueprint creates:
+- `ticketforge` — Docker web service (API + embedded frontend)
+- `ticketforge-db` — PostgreSQL
+- `ticketforge-redis` — Redis
+
+After deploy, copy your Render URL (e.g. `https://ticketforge.onrender.com`) and set in **Vercel**:
+
+```
+VITE_API_URL=https://ticketforge.onrender.com
+```
+
+Then redeploy Vercel frontend.
+
+**Note:** Free tier services sleep after inactivity; first request may take ~30s.
+
 ### Vercel (Frontend only)
 
 Vercel must **not** deploy the Go backend (Gin + Postgres + Redis cannot run as Vercel serverless). The repo includes `vercel.json` so Vercel builds the **Vite React app** from `frontend/` instead of detecting `go.mod`.

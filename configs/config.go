@@ -2,6 +2,7 @@ package configs
 
 import (
 	"fmt"
+	"os"
 	"strings"
 	"time"
 
@@ -30,6 +31,7 @@ type AppConfig struct {
 }
 
 type DatabaseConfig struct {
+	URL             string
 	Host            string
 	Port            string
 	User            string
@@ -42,6 +44,7 @@ type DatabaseConfig struct {
 }
 
 type RedisConfig struct {
+	URL      string
 	Host     string
 	Port     string
 	Password string
@@ -86,6 +89,9 @@ type RateLimitConfig struct {
 }
 
 func (d DatabaseConfig) DSN() string {
+	if d.URL != "" {
+		return d.URL
+	}
 	return fmt.Sprintf(
 		"host=%s port=%s user=%s password=%s dbname=%s sslmode=%s",
 		d.Host, d.Port, d.User, d.Password, d.Name, d.SSLMode,
@@ -134,14 +140,20 @@ func Load() (*Config, error) {
 
 	connMaxLifetime := time.Duration(viper.GetInt("DB_CONN_MAX_LIFETIME")) * time.Second
 
+	appPort := viper.GetString("APP_PORT")
+	if port := os.Getenv("PORT"); port != "" {
+		appPort = port
+	}
+
 	cfg := &Config{
 		App: AppConfig{
 			Name: viper.GetString("APP_NAME"),
 			Env:  viper.GetString("APP_ENV"),
-			Port: viper.GetString("APP_PORT"),
+			Port: appPort,
 			Host: viper.GetString("APP_HOST"),
 		},
 		Database: DatabaseConfig{
+			URL:             viper.GetString("DATABASE_URL"),
 			Host:            viper.GetString("DB_HOST"),
 			Port:            viper.GetString("DB_PORT"),
 			User:            viper.GetString("DB_USER"),
@@ -153,6 +165,7 @@ func Load() (*Config, error) {
 			ConnMaxLifetime: connMaxLifetime,
 		},
 		Redis: RedisConfig{
+			URL:      viper.GetString("REDIS_URL"),
 			Host:     viper.GetString("REDIS_HOST"),
 			Port:     viper.GetString("REDIS_PORT"),
 			Password: viper.GetString("REDIS_PASSWORD"),
