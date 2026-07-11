@@ -149,6 +149,8 @@ func (r *Router) setupRoutes(cfg *configs.Config, h *Handlers, auth *middleware.
 			}
 		}
 	}
+
+	mountStatic(r.engine)
 }
 
 func (r *Router) Engine() *gin.Engine {

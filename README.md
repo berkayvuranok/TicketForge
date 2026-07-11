@@ -445,6 +445,44 @@ A successful response includes `access_token` and `refresh_token`.
 
 Open [http://localhost:8080/swagger/index.html](http://localhost:8080/swagger/index.html) to browse and test all endpoints interactively.
 
+## Deployment
+
+TicketForge is a **monorepo**: Go API + React frontend. They deploy differently.
+
+### Vercel (Frontend only)
+
+Vercel must **not** deploy the Go backend (Gin + Postgres + Redis cannot run as Vercel serverless). The repo includes `vercel.json` so Vercel builds the **Vite React app** from `frontend/` instead of detecting `go.mod`.
+
+**1. Push `vercel.json` and redeploy**
+
+After merging, Vercel should show framework **Vite** (not Go) in project settings.
+
+**2. Set environment variable in Vercel**
+
+| Variable | Example |
+|----------|---------|
+| `VITE_API_URL` | `https://your-go-api.railway.app` |
+
+**3. Configure CORS on the Go API**
+
+```env
+CORS_ALLOWED_ORIGINS=https://ticket-forge-nine.vercel.app,https://your-custom-domain.com
+```
+
+**4. Deploy the Go API separately**
+
+Use Docker (`docker compose up`), Railway, Render, or Fly.io. The API needs PostgreSQL and Redis.
+
+### Docker (Full stack — API + Frontend)
+
+The Dockerfile builds both the Go API and the React SPA. The API serves the static frontend from `/web/dist`:
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:8080` — UI and `/api/v1/*` on the same origin (no `VITE_API_URL` needed).
+
 ### Design Principles
 
 - **Clean Architecture** — separation of concerns across layers
