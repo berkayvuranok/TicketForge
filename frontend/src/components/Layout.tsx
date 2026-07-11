@@ -134,9 +134,43 @@ export function Navbar() {
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-surface-600/50 bg-surface-800 py-8">
-      <div className="mx-auto max-w-7xl px-4 text-center text-sm text-gray-500">
-        <p>&copy; {new Date().getFullYear()} TicketForge. Enterprise Event Booking Platform.</p>
+    <footer className="mt-auto border-t border-surface-600/50 bg-surface-900 py-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="grid gap-8 sm:grid-cols-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-forge-500">
+                <Ticket className="h-4 w-4 text-white" />
+              </div>
+              <span className="font-bold text-white">
+                Ticket<span className="text-forge-500">Forge</span>
+              </span>
+            </div>
+            <p className="mt-3 text-sm text-gray-500">
+              Enterprise event booking for concerts, cinema, sports, and conferences.
+            </p>
+          </div>
+          <div>
+            <p className="font-medium text-gray-300">Explore</p>
+            <ul className="mt-3 space-y-2 text-sm text-gray-500">
+              <li><Link to="/events" className="hover:text-forge-400">All Events</Link></li>
+              <li><Link to="/events?category=music" className="hover:text-forge-400">Concerts</Link></li>
+              <li><Link to="/events?category=arts" className="hover:text-forge-400">Cinema</Link></li>
+              <li><Link to="/events?category=sports" className="hover:text-forge-400">Sports</Link></li>
+            </ul>
+          </div>
+          <div>
+            <p className="font-medium text-gray-300">Account</p>
+            <ul className="mt-3 space-y-2 text-sm text-gray-500">
+              <li><Link to="/login" className="hover:text-forge-400">Login</Link></li>
+              <li><Link to="/register" className="hover:text-forge-400">Sign Up</Link></li>
+              <li><Link to="/tickets" className="hover:text-forge-400">My Tickets</Link></li>
+            </ul>
+          </div>
+        </div>
+        <div className="mt-10 border-t border-surface-600/50 pt-6 text-center text-sm text-gray-600">
+          &copy; {new Date().getFullYear()} TicketForge. All rights reserved.
+        </div>
       </div>
     </footer>
   )
