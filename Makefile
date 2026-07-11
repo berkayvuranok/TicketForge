@@ -1,4 +1,4 @@
-.PHONY: help build run test lint clean docker-up docker-down migrate swagger dev seed frontend-dev frontend-install
+.PHONY: help build run test lint clean docker-up docker-down migrate swagger dev seed frontend-dev frontend-install github-achievements
 
 APP_NAME=ticketforge
 MAIN_PATH=./cmd/api
@@ -85,5 +85,9 @@ frontend-build: ## Build frontend for production
 
 dev-all: ## Run backend + frontend (requires two terminals or use concurrently)
 	@echo "Run 'make dev' in one terminal and 'make frontend-dev' in another"
+
+github-achievements: ## Run GitHub profile achievement automation (requires gh auth login)
+	@chmod +x scripts/earn-github-achievements.sh
+	@./scripts/earn-github-achievements.sh
 
 .DEFAULT_GOAL := help

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: GitHub Community Discussions
+    url: https://github.com/orgs/community/discussions
+    about: Answer questions here to earn the Galaxy Brain achievement
