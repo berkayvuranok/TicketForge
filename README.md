@@ -41,6 +41,7 @@ Enterprise-grade Event Booking Platform built with Go, Gin, PostgreSQL, Redis, a
 
 ```
 cmd/api/              Application entry point
+frontend/             React + Vite frontend (TypeScript, Tailwind)
 configs/              Configuration loading (Viper)
 database/             Database and Redis connections
 internal/
@@ -89,6 +90,22 @@ make dev
 ```
 
 The API will be available at `http://localhost:8080`.
+
+### Frontend
+
+```bash
+# Terminal 1 — backend
+make docker-up
+make dev
+
+# Terminal 2 — frontend
+make frontend-install   # first time only
+make frontend-dev
+```
+
+Open [http://localhost:3000](http://localhost:3000)
+
+See [frontend/README.md](frontend/README.md) for details.
 
 ### Docker (full stack)
 
@@ -202,14 +219,14 @@ TicketForge is designed as a **modular monolith** using **Clean Architecture**. 
 
 ### Runtime Topology
 
-At runtime, three main components work together:
+At runtime, four components work together in local development:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                     Client Layer                             │
-│          (Browser, Mobile App, curl, Postman)                │
+│     Browser → React App (localhost:3000)                     │
 └──────────────────────────┬──────────────────────────────────┘
-                           │ HTTP/JSON
+                           │ HTTP/JSON (proxied /api → :8080)
                            ▼
 ┌─────────────────────────────────────────────────────────────┐
 │              TicketForge API (Go + Gin)                      │
@@ -239,8 +256,9 @@ At runtime, three main components work together:
 **Local development flow:**
 
 1. `make docker-up` — starts PostgreSQL and Redis
-2. `make dev` — starts the API with Air hot-reload
-3. API connects to both services, runs AutoMigrate, and listens on port `8080`
+2. `make dev` — starts the API with Air hot-reload (`:8080`)
+3. `make frontend-dev` — starts the React frontend (`:3000`)
+4. Frontend proxies API requests to the backend automatically
 
 **Production flow:**
 
