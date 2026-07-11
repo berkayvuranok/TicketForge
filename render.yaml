@@ -1,0 +1,71 @@
+services:
+  - type: web
+    name: ticketforge
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_HOST
+        value: 0.0.0.0
+      - key: APP_PORT
+        value: "8080"
+      - key: DB_HOST
+        fromService:
+          name: ticketforge-db
+          type: pserv
+          property: host
+      - key: DB_PORT
+        fromService:
+          name: ticketforge-db
+          type: pserv
+          property: port
+      - key: DB_USER
+        fromService:
+          name: ticketforge-db
+          type: pserv
+          property: user
+      - key: DB_PASSWORD
+        fromService:
+          name: ticketforge-db
+          type: pserv
+          property: password
+      - key: DB_NAME
+        fromService:
+          name: ticketforge-db
+          type: pserv
+          property: database
+      - key: DB_SSLMODE
+        value: require
+      - key: REDIS_HOST
+        fromService:
+          name: ticketforge-redis
+          type: keyvalue
+          property: host
+      - key: REDIS_PORT
+        fromService:
+          name: ticketforge-redis
+          type: keyvalue
+          property: port
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://ticket-forge-nine.vercel.app,https://ticket-forge-berkayvuranoks-projects.vercel.app
+      - key: METRICS_ENABLED
+        value: "false"
+
+  - type: pserv
+    name: ticketforge-db
+    runtime: postgres
+    plan: free
+    ipAllowList: []
+
+  - type: keyvalue
+    name: ticketforge-redis
+    plan: free
+    ipAllowList: []
