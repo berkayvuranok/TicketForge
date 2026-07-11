@@ -1,0 +1,38 @@
+# Binaries
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+tmp/
+
+# Test
+coverage.out
+coverage.html
+*.test
+
+# Environment
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploads
+uploads/
+
+# Air
+build-errors.log
+
+# Docs generated
+docs/docs.go
+docs/swagger.json
+docs/swagger.yaml
