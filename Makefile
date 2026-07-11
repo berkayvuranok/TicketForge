@@ -71,4 +71,16 @@ setup: deps docker-up ## Setup development environment
 	@mkdir -p uploads/avatars
 	@echo "Development environment ready. Run 'make dev' to start."
 
+frontend-install: ## Install frontend dependencies
+	cd frontend && npm install
+
+frontend-dev: ## Run frontend dev server
+	cd frontend && npm run dev
+
+frontend-build: ## Build frontend for production
+	cd frontend && npm run build
+
+dev-all: ## Run backend + frontend (requires two terminals or use concurrently)
+	@echo "Run 'make dev' in one terminal and 'make frontend-dev' in another"
+
 .DEFAULT_GOAL := help
