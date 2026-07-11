@@ -1,77 +1,37 @@
 # TicketForge Frontend
 
-React + TypeScript + Vite frontend for the TicketForge event booking platform.
+React client for [TicketForge](../README.md).
 
-## Tech Stack
+**Live:** [ticket-forge-nine.vercel.app](https://ticket-forge-nine.vercel.app)
 
-- **React 19** + **TypeScript**
-- **Vite** — dev server and build tool
-- **Tailwind CSS v4** — styling
-- **React Router** — client-side routing
-- **TanStack Query** — server state & caching
-- **Zustand** — auth state persistence
-- **Axios** — HTTP client with JWT refresh interceptor
-- **Lucide React** — icons
+## Stack
 
-## Pages
+React 19 · TypeScript · Vite · Tailwind CSS · React Router · TanStack Query · Zustand
 
-| Route | Page | Auth |
-|-------|------|------|
-| `/` | Home — hero + featured events | Public |
-| `/events` | Event listing + search | Public |
-| `/events/:id` | Event detail | Public |
-| `/login` | Sign in | Public |
-| `/register` | Create account | Public |
-| `/profile` | Profile, password, notifications | Required |
-| `/orders` | Order history | Required |
-| `/tickets` | My tickets + QR codes | Required |
-| `/organizations` | Create & list organizations | Required |
-| `/admin` | Admin dashboard | Admin only |
+## Run locally
 
-## Quick Start
+Backend must be running on port `8080`.
 
 ```bash
-# From project root — ensure backend is running first
-make docker-up    # PostgreSQL + Redis
-make dev          # Backend API on :8080
-
-# In another terminal
-make frontend-dev # Frontend on :3000
-```
-
-Or from this directory:
-
-```bash
-cp .env.example .env
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
-
-## Environment
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `VITE_API_URL` | `http://localhost:8080` | Backend API base URL |
-
-In development, Vite proxies `/api` and `/health` to the backend automatically.
-
-## Project Structure
-
-```
-src/
-  api/           Axios client + API modules
-  components/    Layout, EventCard, ProtectedRoute, UI
-  pages/         Route pages
-  store/         Zustand auth store
-  types/         TypeScript interfaces
-  lib/           Utilities
-```
+Open [http://localhost:3000](http://localhost:3000). API calls are proxied to the backend in development.
 
 ## Build
 
 ```bash
-npm run build   # Output to dist/
-npm run preview # Preview production build
+npm run build
+npm run preview
 ```
+
+## Environment
+
+| Variable | Description |
+|----------|-------------|
+| `VITE_API_URL` | Backend URL for production builds (optional in local dev) |
+
+---
+
+See the [root README](../README.md) for full project setup.
