@@ -1,5 +1,9 @@
 # TicketForge
 
+[![CI](https://github.com/berkayvuranok/TicketForge/actions/workflows/ci.yml/badge.svg)](https://github.com/berkayvuranok/TicketForge/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/demo-live-6366f1?style=flat-square)](https://ticket-forge-nine.vercel.app)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+
 **Enterprise event booking platform** — discover concerts, cinema, sports, and conferences; reserve seats; pay securely; enter with QR tickets.
 
 🌐 **Live demo:** [ticket-forge-nine.vercel.app](https://ticket-forge-nine.vercel.app)
